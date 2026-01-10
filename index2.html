@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Keuangan</title>
+  <style>
+    body { font-family: Arial; max-width: 600px; margin: auto; }
+    input, select, button { width: 100%; margin: 6px 0; padding: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+    th { background: #f4f4f4; }
+  </style>
+</head>
+<body>
+
+<h2>Dashboard Keuangan</h2>
+
+<input type="date" id="tanggal">
+<input type="text" id="keterangan" placeholder="Keterangan">
+<select id="tipe">
+  <option value="pemasukan">Pemasukan</option>
+  <option value="pengeluaran">Pengeluaran</option>
+</select>
+<input type="number" id="jumlah" placeholder="Jumlah">
+<button onclick="tambahData()">Simpan</button>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tanggal</th>
+      <th>Keterangan</th>
+      <th>Tipe</th>
+      <th>Jumlah</th>
+    </tr>
+  </thead>
+  <tbody id="tabelData"></tbody>
+</table>
+
+<script>
+const API_URL = "PASTE_URL_GAS_DI_SINI"; // ← GANTI
+
+let transactions = [];
+
+/* ================= LOAD DATA ================= */
+async function loadData() {
+  const res = await fetch(API_URL);
+  const data = await res.json();
+
+  transactions = data.map(row => ({
+    id: row[0],
+    tanggal: row[1],
+    keterangan: row[2],
+    tipe: row[3],
+    jumlah: row[4]
+  }));
+
+  renderTable();
+}
+
+/* ================= SAVE DATA ================= */
+async function tambahData() {
+  const data = {
+    tanggal: document.getElementById("tanggal").value,
+    keterangan: document.getElementById("keterangan").value,
+    tipe: document.getElementById("tipe").value,
+    jumlah: Number(document.getElementById("jumlah").value)
+  };
+
+  await fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify(data),
+    headers: { "Content-Type": "application/json" }
+  });
+
+  loadData();
+}
+
+/* ================= RENDER ================= */
+function renderTable() {
+  const tbody = document.getElementById("tabelData");
+  tbody.innerHTML = "";
+
+  transactions.forEach(t => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${t.tanggal}</td>
+        <td>${t.keterangan}</td>
+        <td>${t.tipe}</td>
+        <td>${t.jumlah}</td>
+      </tr>
+    `;
+  });
+}
+
+loadData();
+</script>
+
+</body>
+</html>
